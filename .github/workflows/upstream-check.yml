@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout MXAlpha
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: MiuixMagiskManager
           fetch-depth: 0

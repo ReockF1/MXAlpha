@@ -62,8 +62,12 @@ def rev(repo: Path, ref: str) -> str:
 
 
 def fetch(repo: Path, remote: str, branch: str) -> str:
-    # OpenSSL backend avoids Windows schannel SEC_E_NO_CREDENTIALS in some sandboxes.
-    git(repo, "-c", "http.sslBackend=openssl", "fetch", "--no-tags", remote, branch)
+    # Windows: OpenSSL backend avoids schannel SEC_E_NO_CREDENTIALS in some sandboxes.
+    # Linux CI runners may only ship gnutls, so only pass the override on Windows.
+    args = ["fetch", "--no-tags", remote, branch]
+    if sys.platform == "win32":
+        args = ["-c", "http.sslBackend=openssl"] + args
+    git(repo, *args)
     return rev(repo, "FETCH_HEAD")
 
 
