@@ -54,6 +54,18 @@ MX Alpha（包名 `com.mx.alpha`）是一个基于 **KernelSU Manager 的 Miuix 
 
 产物位于 `app/build/outputs/apk/debug/`。
 
+## 上游更新
+
+仓库包含上游同步工具 `tools/sync_upstream.py`，基线提交记录在 `tools/upstream_state.json`：
+
+```powershell
+python tools/sync_upstream.py                 # 只 fetch 并检查是否有更新
+python tools/sync_upstream.py --apply         # 应用管理器上游补丁 + Alpha 安全快进
+python tools/sync_upstream.py --apply --build # 同步后编译 debug APK
+```
+
+默认布局要求同级目录存在 `KernelSU` 和 `Magisk-Alpha` 两个上游 clone，可用 `--kernelsu`、`--alpha` 覆盖路径。脚本只在工作区干净时修改文件；补丁或 stash 冲突会中止且不会覆盖状态。同步后请先检查 `git diff` 并完成真机验证，再提交和发布。
+
 ## 上游与许可证
 
 - UI 上游：[KernelSU](https://github.com/tiann/KernelSU)（GPLv3）
