@@ -16,7 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.component.KsuIsValid
+import me.weishu.kernelsu.backend.MagiskAlphaBackend
 
 @Composable
 fun RebootDropdownItems(onItemClick: (String) -> Unit) {
@@ -35,7 +35,8 @@ fun RebootDropdownItems(onItemClick: (String) -> Unit) {
 fun RebootListPopupMaterial() {
     var expanded by remember { mutableStateOf(false) }
 
-    KsuIsValid {
+    val rooted = remember { MagiskAlphaBackend.state().isRooted }
+    if (rooted) {
         val onReboot = rememberRebootAction()
 
         IconButton(onClick = { expanded = true }) {

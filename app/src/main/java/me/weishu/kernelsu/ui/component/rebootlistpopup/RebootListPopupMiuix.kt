@@ -3,8 +3,9 @@ package me.weishu.kernelsu.ui.component.rebootlistpopup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.remember
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.component.KsuIsValid
+import me.weishu.kernelsu.backend.MagiskAlphaBackend
 import me.weishu.kernelsu.ui.component.miuix.GlassMenuButton
 import top.yukonga.miuix.kmp.glass.GlassPopupItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -16,7 +17,8 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
 fun RebootListPopupMiuix(
     modifier: Modifier = Modifier,
 ) {
-    KsuIsValid {
+    val rooted = remember { MagiskAlphaBackend.state().isRooted }
+    if (rooted) {
         val onReboot = rememberRebootAction()
         GlassMenuButton(
             icon = MiuixIcons.Symbol.Power.toImageVector(),
