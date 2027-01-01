@@ -230,6 +230,12 @@ object MagiskAlphaBackend {
         val remove: Boolean,
         val update: Boolean,
         val path: String,
+        val hasWebUi: Boolean = false,
+        val hasActionScript: Boolean = false,
+        val metamodule: Boolean = false,
+        val actionIcon: String? = null,
+        val webUiIcon: String? = null,
+        val updateJson: String = "",
     )
 
     private fun exec(vararg cmd: String): Pair<Int, List<String>> {
@@ -277,6 +283,12 @@ object MagiskAlphaBackend {
                 remove = exists("remove"),
                 update = exists("update"),
                 path = path,
+                hasWebUi = run("ls -1 $path/webroot").isNotEmpty(),
+                hasActionScript = exists("action.sh"),
+                metamodule = map["metamodule"] == "1",
+                actionIcon = map["actionIcon"]?.takeIf { it.isNotBlank() },
+                webUiIcon = map["webuiIcon"]?.takeIf { it.isNotBlank() },
+                updateJson = map["updateJson"].orEmpty(),
             )
         }.sortedBy { it.name.lowercase() }
     }

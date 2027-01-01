@@ -13,26 +13,9 @@ import java.io.File
  */
 class MagiskModuleRepositoryImpl : ModuleRepository {
 
-    private fun prop(path: String): Map<String, String> {
-        val file = File(path, "module.prop")
-        if (!file.isFile) return emptyMap()
-        val map = HashMap<String, String>()
-        runCatching {
-            file.forEachLine { line ->
-                val i = line.indexOf('=')
-                if (i > 0) map[line.substring(0, i).trim()] = line.substring(i + 1).trim()
-            }
-        }
-        return map
-    }
-
     override suspend fun getModules(): Result<List<Module>> = withContext(Dispatchers.IO) {
         runCatching {
             MagiskAlphaBackend.modules().map { entry ->
-                val dir = File(entry.path)
-                val p = prop(entry.path)
-                val webroot = File(dir, "webroot")
-                val action = File(dir, "action.sh")
                 Module(
                     id = entry.id,
                     name = entry.name.ifBlank { entry.id },
@@ -43,12 +26,12 @@ class MagiskModuleRepositoryImpl : ModuleRepository {
                     enabled = entry.enabled,
                     update = entry.update,
                     remove = entry.remove,
-                    updateJson = p["updateJson"].orEmpty(),
-                    hasWebUi = webroot.isDirectory && (webroot.list()?.isNotEmpty() == true),
-                    hasActionScript = action.isFile,
-                    metamodule = p["metamodule"] == "1",
-                    actionIconPath = p["actionIcon"]?.takeIf { it.isNotBlank() },
-                    webUiIconPath = p["webuiIcon"]?.takeIf { it.isNotBlank() },
+                    updateJson = entry.updateJson,
+                    hasWebUi = entry.hasWebUi,
+                    hasActionScript = entry.hasActionScript,
+                    metamodule = entry.metamodule,
+                    actionIconPath = entry.actionIcon,
+                    webUiIconPath = entry.webUiIcon,
                     preinit = "",
                 )
             }

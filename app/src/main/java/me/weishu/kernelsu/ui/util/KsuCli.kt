@@ -86,23 +86,16 @@ fun Uri.getFileName(context: Context): String? {
 fun createRootShell(globalMnt: Boolean = false): Shell {
     Shell.enableVerboseLogging = BuildConfig.DEBUG
     val builder = Shell.Builder.create()
+    // MX Alpha uses Magisk Alpha's su; KSU's libksud.so does not exist in this backend.
     return try {
-        if (globalMnt) {
-            builder.build(getKsuDaemonPath(), "debug", "su", "-g")
-        } else {
-            builder.build(getKsuDaemonPath(), "debug", "su")
-        }
+        builder.build("/debug_ramdisk/su")
     } catch (e: Throwable) {
-        Log.w(TAG, "ksu failed: ", e)
+        Log.w(TAG, "debug_ramdisk su failed: ", e)
         try {
-            if (globalMnt) {
-                builder.build("su", "-mm")
-            } else {
-                builder.build("su")
-            }
-        } catch (e: Throwable) {
-            Log.e(TAG, "su failed: ", e)
-            builder.build("sh")
+            builder.build("/product/bin/su")
+        } catch (e2: Throwable) {
+            Log.e(TAG, "product su failed: ", e2)
+            builder.build("su")
         }
     }
 }
