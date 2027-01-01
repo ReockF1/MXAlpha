@@ -1,0 +1,55 @@
+name: Upstream Check
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  upstream-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout MXAlpha
+        uses: actions/checkout@v4
+        with:
+          path: MiuixMagiskManager
+          fetch-depth: 0
+
+      - name: Clone upstream repositories
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/tiann/KernelSU.git KernelSU
+          git clone --filter=blob:none --branch master https://github.com/vvb2060/Magisk.git Magisk-Alpha
+
+      - name: Check upstream state
+        id: check
+        run: |
+          set -euo pipefail
+          python3 MiuixMagiskManager/tools/sync_upstream.py | tee /tmp/upstream-report.txt
+          cat /tmp/upstream-report.txt >> "$GITHUB_STEP_SUMMARY"
+          if grep -q 'STATUS: UPDATE_AVAILABLE' /tmp/upstream-report.txt; then
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update upstream issue
+        if: steps.check.outputs.update == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          title="Upstream update available"
+          body="$(cat /tmp/upstream-report.txt)"
+          existing="$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
