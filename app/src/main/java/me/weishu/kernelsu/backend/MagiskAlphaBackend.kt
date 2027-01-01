@@ -34,6 +34,7 @@ object MagiskAlphaBackend {
     private val BOOTSTRAP_FILES = listOf(
         "magisk64", "magisk32", "magiskinit", "magiskboot",
         "magiskpolicy", "busybox", "init-ld",
+        "boot_patch.sh", "util_functions.sh",
     )
     private val PATCH_SCRIPTS = listOf("boot_patch.sh", "util_functions.sh")
 
@@ -172,7 +173,8 @@ object MagiskAlphaBackend {
         val ready = exec(
             "test -x /data/adb/magisk/magisk64 && test -x /data/adb/magisk/magisk32 && " +
                 "test -x /data/adb/magisk/magiskinit && test -x /data/adb/magisk/magiskboot && " +
-                "test -x /data/adb/magisk/magiskpolicy && test -x /data/adb/magisk/busybox"
+                "test -x /data/adb/magisk/magiskpolicy && test -x /data/adb/magisk/busybox && " +
+                "test -f /data/adb/magisk/util_functions.sh && test -f /data/adb/magisk/boot_patch.sh"
         ).first == 0
         if (ready) {
             persistStockBackup(context)
